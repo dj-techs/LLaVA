@@ -195,6 +195,9 @@ class LlavaLlamaForCausalLM(LlamaForCausalLM):
         # Initialize weights and apply final processing
         self.post_init()
 
+    def get_model(self):
+        return self.model
+
     def forward(
         self,
         input_ids: torch.LongTensor = None,
@@ -279,7 +282,7 @@ class LlavaLlamaForCausalLM(LlamaForCausalLM):
 
     def initialize_vision_tokenizer(self, mm_use_im_start_end, tokenizer, device,
                                     tune_mm_mlp_adapter=False, pretrain_mm_mlp_adapter=None):
-        vision_config = self.model.vision_tower[0].config
+        vision_config = self.get_model().vision_tower[0].config
         vision_config.use_im_start_end = mm_use_im_start_end
         tokenizer.add_tokens([DEFAULT_IMAGE_PATCH_TOKEN], special_tokens=True)
         self.resize_token_embeddings(len(tokenizer))
@@ -302,7 +305,7 @@ class LlavaLlamaForCausalLM(LlamaForCausalLM):
                 output_embeddings[-num_new_tokens:] = output_embeddings_avg
 
             if tune_mm_mlp_adapter:
-                self.model.orig_embeds_params = [self.get_input_embeddings().weight.data.clone().to(device=device)]
+                self.get_model().orig_embeds_params = [self.get_input_embeddings().weight.data.clone().to(device=device)]
                 for p in self.get_input_embeddings().parameters():
                     p.requires_grad = True
                 for p in self.get_output_embeddings().parameters():
