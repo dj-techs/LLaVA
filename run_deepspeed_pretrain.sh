@@ -1,7 +1,7 @@
-deepspeed --include=localhost:5,6,7 --master_port 25001 \
+deepspeed --include=localhost:0,1,2,3,4,5,6,7 --master_port 25001 \
     llava/train/train.py \
     --deepspeed deepspeed.json \
-    --model_name_or_path ./checkpoints/vicuna-7b-v1-1 \
+    --model_name_or_path ./checkpoints/llama_hf/llama_65b \
     --version v1 \
     --data_path /Data/haotian/cc3m/cc3m_np_top100_skip1_595k_fastchat.json \
     --image_folder /Data/haotian/cc3m/cc3m_np_top100_skip1_595k \
@@ -12,7 +12,7 @@ deepspeed --include=localhost:5,6,7 --master_port 25001 \
     --bf16 True \
     --output_dir ./checkpoints/deepspeed_dev_pretrain \
     --num_train_epochs 1 \
-    --per_device_train_batch_size 48 \
+    --per_device_train_batch_size 16 \
     --per_device_eval_batch_size 4 \
     --gradient_accumulation_steps 1 \
     --evaluation_strategy "no" \
