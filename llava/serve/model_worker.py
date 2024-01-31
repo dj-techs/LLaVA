@@ -133,6 +133,7 @@ class ModelWorker:
                     raise ValueError("Number of images does not match number of <image> tokens in prompt")
 
                 images = [load_image_from_base64(image) for image in images]
+                image_sizes = [image.size for image in images]
                 images = process_images(images, image_processor, model.config)
 
                 if type(images) is list:
@@ -148,7 +149,8 @@ class ModelWorker:
                 num_image_tokens = prompt.count(replace_token) * model.get_vision_tower().num_patches
             else:
                 images = None
-            image_args = {"images": images}
+                image_sizes = None
+            image_args = {"images": images, "image_sizes": image_sizes}
         else:
             images = None
             image_args = {}
